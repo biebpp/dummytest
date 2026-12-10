@@ -39,47 +39,6 @@ class Customer extends BaseController
         ]);
     }
 
-    public function viewLogin()
-    {
-        return view('login/v_login', [
-            'title' => 'Login'
-        ]);
-    }
-
-    public function loginAuth()
-    {
-        $username = $this->request->getPost('username');
-        $password = $this->request->getPost('password');
-        $res = array();
-        $this->db->transBegin();
-        try {
-            if (empty($username) || empty($password)) throw new Exception("Username atau Password harus diisi!");
-            $row = $this->customerModel->getByName($username);
-            if (empty($row)) throw new Exception("User tidak terdaftar di sistem!");
-            if (password_verify($password, $row['password'])) {
-                setSession('userid', $row['id']);
-                setSession('name', $row['fullname']);
-                $res = [
-                    'sukses' => '1',
-                    'pesan' => 'Berhasil Login',
-                    'link' => base_url('user'),
-                    'dbError' => db_connect()->error()
-                ];
-            } else {
-                throw new Exception("Password user salah, coba lagi!");
-            }
-        } catch (Exception $e) {
-            $res = [
-                'sukses' => '0',
-                'pesan' => $e->getMessage(),
-                'traceString' => $e->getTraceAsString(),
-                'dbError' => db_connect()->error()
-            ];
-        }
-        $this->db->transComplete();
-        echo json_encode($res);
-    }
-
     public function datatable()
     {
         $table = Datatables::method([MCustomer::class, 'datatable'], 'searchable')->make();
@@ -133,24 +92,29 @@ class Customer extends BaseController
 
         $this->customerModel->transBegin();
         try {
-            if (!$foto->isValid()) throw new Exception("Foto tidak valid!");
-            
-            if (empty($nama)) throw new Exception("Nama dibutuhkan!");
-            if ( !preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $nama)) {
-                throw new Exception("Nama mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - ( ) & . , yang boleh digunakan.");
-            } 
+            if (!$foto->isValid())
+                throw new Exception("Foto tidak valid!");
 
-            if (empty($alamat)) throw new Exception("Alamat masih kosong!");
-            if ( !preg_match('/^[a-zA-Z0-9\s\-\.,\!]+$/', $alamat)) {
+            if (empty($nama))
+                throw new Exception("Nama dibutuhkan!");
+            if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $nama)) {
+                throw new Exception("Nama mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - ( ) & . , yang boleh digunakan.");
+            }
+
+            if (empty($alamat))
+                throw new Exception("Alamat masih kosong!");
+            if (!preg_match('/^[a-zA-Z0-9\s\-\.,\!]+$/', $alamat)) {
                 throw new Exception("Alamat mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - . , ! yang boleh digunakan.");
             }
 
-            if (empty($telepon)) throw new Exception("Telephone masih kosong!");
-            if ( !preg_match('/^[0-9\+\-\s]+$/', $telepon)) {
+            if (empty($telepon))
+                throw new Exception("Telephone masih kosong!");
+            if (!preg_match('/^[0-9\+\-\s]+$/', $telepon)) {
                 throw new Exception("Nomor Telephone mengandung karakter yang tidak diperbolehkan! Hanya angka, spasi, dan tanda + - yang boleh digunakan.");
             }
 
-            if (empty($email)) throw new Exception("Email masih kosong!");
+            if (empty($email))
+                throw new Exception("Email masih kosong!");
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 throw new Exception("Format email tidak valid!");
             }
@@ -211,20 +175,25 @@ class Customer extends BaseController
 
         $this->customerModel->transBegin();
         try {
-            if (empty($customerid)) throw new Exception("ID customer tidak ditemukan!");
-            if (empty($nama)) throw new Exception("Nama masih kosong!");
-            if ( !preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $nama)) {
+            if (empty($customerid))
+                throw new Exception("ID customer tidak ditemukan!");
+            if (empty($nama))
+                throw new Exception("Nama masih kosong!");
+            if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $nama)) {
                 throw new Exception("Nama mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - ( ) & . , yang boleh digunakan.");
             }
-            if (empty($alamat)) throw new Exception("Alamat masih kosong!");
-            if ( !preg_match('/^[a-zA-Z0-9\s\-\.,\!]+$/', $alamat)) {
+            if (empty($alamat))
+                throw new Exception("Alamat masih kosong!");
+            if (!preg_match('/^[a-zA-Z0-9\s\-\.,\!]+$/', $alamat)) {
                 throw new Exception("Alamat mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - . , ! yang boleh digunakan.");
             }
-            if (empty($telepon)) throw new Exception("Telepon masih kosong!");
-            if ( !preg_match('/^[0-9\+\-\s]+$/', $telepon)) {
+            if (empty($telepon))
+                throw new Exception("Telepon masih kosong!");
+            if (!preg_match('/^[0-9\+\-\s]+$/', $telepon)) {
                 throw new Exception("Nomor Telephone mengandung karakter yang tidak diperbolehkan! Hanya angka, spasi, dan tanda + - yang boleh digunakan.");
             }
-            if (empty($email)) throw new Exception("Email masih kosong!");
+            if (empty($email))
+                throw new Exception("Email masih kosong!");
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 throw new Exception("Format email tidak valid!");
             }
@@ -284,12 +253,14 @@ class Customer extends BaseController
         $res = array();
         $this->db->transBegin();
         try {
-            if (empty($customerid)) throw new Exception("ID Customer tidak ditemukan!");
+            if (empty($customerid))
+                throw new Exception("ID Customer tidak ditemukan!");
 
             $customerid = decrypting($customerid);
             $row = $this->customerModel->getOne($customerid);
 
-            if (empty($row)) throw new Exception("User tidak terdaftar di sistem!");
+            if (empty($row))
+                throw new Exception("User tidak terdaftar di sistem!");
 
             $this->customerModel->destroy('id', $customerid);
 
@@ -421,7 +392,7 @@ class Customer extends BaseController
         exit;
     }
 
-        public function formImport()
+    public function formImport()
     {
         $dt['view'] = view('master/product/v_import', []);
         $dt['csrfToken'] = csrf_hash();
@@ -457,13 +428,13 @@ class Customer extends BaseController
                 // Simpan product
                 $this->productModel->insert([
                     'productname' => trim($dt[0]),
-                    'category'    => trim($dt[1]),
-                    'price'       => (float) $dt[2],
-                    'stock'       => (int) $dt[3],
+                    'category' => trim($dt[1]),
+                    'price' => (float) $dt[2],
+                    'stock' => (int) $dt[3],
                     'createddate' => date('Y-m-d H:i:s'),
-                    'createdby'   => getSession('userid'),
+                    'createdby' => getSession('userid'),
                     'updateddate' => date('Y-m-d H:i:s'),
-                    'updatedby'   => getSession('userid'),
+                    'updatedby' => getSession('userid'),
                 ]);
             }
 

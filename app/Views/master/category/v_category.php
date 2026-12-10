@@ -28,7 +28,7 @@
         </div>
         <div class="card-body">
             <div class="table-responsive margin-t-14p">
-                <table class="table table-bordered table-master fs-7 w-100">
+                <table id="table-category" class="table table-bordered table-master fs-7 w-100">
                     <thead>
                         <tr>
                             <td class="tableheader">No</td>
@@ -47,42 +47,70 @@
                 </table>
             </div>
         </div>
+
+        <div class="form-group mb-3">
+            <label for="filter-user">Filter by Creator</label>
+            <select id="filter-user" class="form-control" style="width: 250px;">
+                <option value="">All Users</option>
+            </select>
+        </div>
     </div>
 </div>
 <?= $this->include('template/v_footer') ?>
 <script>
-    function submitData() {
-        let link = $('#linksubmit').val(),
-            categoryname = $('#categoryname').val(),
-            description = $('#description').val(),
-            filepath = $('#fullname').val();
-
-        $.ajax({
-            url: link,
-            type: 'post',
-            dataType: 'json',
-            data: {
-                categoryname: username,
-                description: description,
-                filepath: filepath,
-            },
-            success: function (res) {
-                if (res.sukses == '1') {
-                    alert(res.pesan);
-                    $('#categoryname').val("");
-                    $('#description').val("");
-                    $('#filepath').val("");
-                    $('#addCategoryModal').modal('hide');
-                    tbl.ajax.reload();
-                } else {
-                    alert(res.pesan);
-                }
-            },
-            error: function (xhr, ajaxOptions, thrownError) {
-                alert(thrownError);
-            }
-        })
+    if ($.fn.DataTable.isDataTable('#table-category')) {
+        $('#table-category').DataTable().destroy();
     }
+
+    tbl = $('#table-category').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '<?= getURL('category/datatableByCreator') ?>',
+            type: 'POST',
+            data: function (d) {
+                d.createdby = $('#filter-user').val();
+            }
+        }
+    });
+
+    $.ajax({
+        url: '<?= getURL('category/getUserOptions') ?>',
+        type: 'POST',
+        dataType: 'json',
+        success: function (res) {
+            console.log('User options response:', res);
+
+            $('#filter-user').empty();
+            $('#filter-user').append(
+                $('<option>', {
+                    value: '',
+                    text: 'All Users'
+                })
+            );
+
+            if (res.results && res.results.length > 0) {
+                $.each(res.results, function (index, user) {
+                    $('#filter-user').append(
+                        $('<option>', {
+                            value: user.userid,
+                            text: user.username
+                        })
+                    );
+                });
+            }
+        },
+        error: function (xhr, status, error) {
+            console.log('AJAX status:', status);
+            console.log('AJAX error:', error);
+            console.log('Server response:', xhr.responseText);
+        }
+    });
+
+    $('#filter-user').on('change', function () {
+        tbl.ajax.reload();
+    });
+
 </script>
 </body>
 

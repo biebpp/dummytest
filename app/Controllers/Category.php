@@ -42,19 +42,19 @@ class Category extends BaseController
         ]);
     }
 
-    public function datatable()
+    private function formatCategoryRows($table)
     {
-        $table = Datatables::method([MCategory::class, 'datatable'], 'searchable', )
-            ->make();
-
         $table->updateRow(function ($db, $no) {
             $btn_products = "<button type='button' class='btn btn-sm btn-info' onclick=\"modalForm('Products - " . $db->categoryname . "','modal-lg','" . getURL('category/products/' . encrypting($db->id)) . "',{identifier: this})\"><i class='bx bx-package'></i></button>";
+
             $btn_edit = "<button type='button' class='btn btn-sm btn-warning' onclick=\"modalForm('Update Category - " . $db->categoryname . "', 'modal-lg', '" . getURL('category/form/' . encrypting($db->id)) . "', {identifier: this})\"><i class='bx bx-edit-alt'></i></button>";
+
             $btn_hapus = "<button type='button' class='btn btn-sm btn-danger' onclick=\"modalDelete('Delete Category - " . $db->categoryname . "', {'link':'" . getURL('category/delete') . "', 'id':'" . encrypting($db->id) . "', 'pagetype':'table'})\"><i class='bx bx-trash'></i></button>";
 
             $foto_category = !empty($db->filepath)
                 ? "<img src='" . htmlspecialchars($db->filepath) . "' alt='foto category' width='50' style='border-radius: 50%; object-fit: cover;'>"
-                : "<img( src:'path/to/default.png' alt='foto category' width='50' height:'50' style='border-radius:50%; object-fit: cover;'>";
+                : "No image";
+
             return [
                 $no,
                 $db->categoryname,
@@ -65,6 +65,70 @@ class Category extends BaseController
                 $db->updatedby_username,
                 $db->updateddate,
                 "<div style='display:flex;align-items:center;justify-content:center;'>$btn_products&nbsp;$btn_edit&nbsp;$btn_hapus</div>"
+            ];
+        });
+
+        return $table;
+    }
+
+    public function datatable()
+    {
+        $datatable = Datatables::method(
+            [MCategory::class, 'datatable'],
+            'searchable'
+        );
+
+        $datatable->setParams([null]);
+
+        $table = $datatable->make();
+
+        $table = $this->formatCategoryRows($table);
+
+        $table->toJson();
+    }
+
+    public function datatableByCreator()
+    {
+        $createdby = $this->request->getPost('createdby');
+
+        $datatable = Datatables::method(
+            [MCategory::class, 'datatable'],
+            'searchable'
+        );
+
+        $datatable->setParams([$createdby]);
+
+        $table = $datatable->make();
+
+        $table = $this->formatCategoryRows($table);
+
+        $table->toJson();
+    }
+
+    public function datatableProduct($categoryid)
+    {
+        $categoryid = decrypting($categoryid);
+
+        $datatable = Datatables::method(
+            [MProduct::class, 'datatableByCategory'],
+            'searchableByCategory'
+        );
+
+        $datatable->setParams([$categoryid]);
+
+        $table = $datatable->make();
+
+        $table->updateRow(function ($db, $no) {
+            $image = !empty($db->filepath)
+                ? "<img src='" . base_url($db->filepath) . "' width='60' alt='Product image'>"
+                : "No image";
+
+            return [
+                $no,
+                $db->productname,
+                $db->price,
+                $db->stock,
+                $image
             ];
         });
 
@@ -267,36 +331,6 @@ class Category extends BaseController
         echo json_encode($res);
     }
 
-    public function datatableProduct($categoryid)
-    {
-        $categoryid = decrypting($categoryid);
-
-        $datatable = Datatables::method(
-            [MProduct::class, 'datatableByCategory'],
-            'searchableByCategory'
-        );
-
-        $datatable->setParams([$categoryid]);
-
-        $table = $datatable->make();
-
-        $table->updateRow(function ($db, $no) {
-            $image = !empty($db->filepath)
-                ? "<img src='" . base_url($db->filepath) . "' width='60' alt='Product image'>"
-                : "No image";
-
-            return [
-                $no,
-                $db->productname,
-                $db->price,
-                $db->stock,
-                $image
-            ];
-        });
-
-        $table->toJson();
-    }
-
     public function products($categoryid)
     {
         $categoryid = decrypting($categoryid);
@@ -307,6 +341,19 @@ class Category extends BaseController
         return $this->response->setJSON([
             'view' => $view,
             'csrfToken' => csrf_hash()
+        ]);
+    }
+
+    public function getUserOptions()
+    {
+        $users = db_connect()->table('msuser')
+            ->select('userid, username')
+            ->orderBy('username', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        return $this->response->setJSON([
+            'results' => $users
         ]);
     }
 

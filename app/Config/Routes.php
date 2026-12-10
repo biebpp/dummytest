@@ -56,6 +56,7 @@ $routes->group('customer', function ($routes) {
     $routes->add('formImport', 'Customer::formImport', $this->noauth);
     $routes->add('importExcel', 'Customer::importExcel', $this->noauth);
 });
+
 // Routes Master Category
 $routes->group('category', function ($routes) {
     $routes->add('', 'Category::index', $this->noauth);
@@ -82,6 +83,14 @@ $routes->group('category', function ($routes) {
         'Category::datatableProduct/$1',
         $this->noauth
     );
+
+    $routes->post(
+        'datatableByCreator',
+        'Category::datatableByCreator',
+        $this->noauth
+    );
+
+    $routes->post('getUserOptions', 'Category::getUserOptions', $this->noauth);
 });
 
 

@@ -39,12 +39,13 @@ class MCategory extends Model
         ];
     }
 
-    public function datatable()
+    public function datatable($createdby = null)
     {
-        return $this->builder
-            ->select('mscategory.*,
-            creator.username AS createdby_username,
-            updater.username AS updatedby_username')
+        $builder = $this->db->table($this->table);
+
+        $builder->select('mscategory.*,
+        creator.username AS createdby_username,
+        updater.username AS updatedby_username')
             ->join(
                 'msuser AS creator',
                 'mscategory.createdby = creator.userid',
@@ -55,6 +56,12 @@ class MCategory extends Model
                 'mscategory.updatedby = updater.userid',
                 'left'
             );
+
+        if (!empty($createdby)) {
+            $builder->where('mscategory.createdby', $createdby);
+        }
+
+        return $builder;
     }
 
     public function getByName($name)

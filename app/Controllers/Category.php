@@ -413,11 +413,14 @@ class Category extends BaseController
         $sheet->setCellValue('A1', 'No')
             ->setCellValue('B1', 'Category Name')
             ->setCellValue('C1', 'Description')
-            ->setCellValue('D1', 'Filepath');
-        $sheet->getStyle('A1:D1')->applyFromArray($headerStyle);
+            ->setCellValue('D1', 'Created By')
+            ->setCellValue('E1', 'Created Date')
+            ->setCellValue('F1', 'Updated By')
+            ->setCellValue('G1', 'Updated Date');
+        $sheet->getStyle('A1:G1')->applyFromArray($headerStyle);
 
 
-        foreach (range('A', 'D') as $columnID) {
+        foreach (range('A', 'G') as $columnID) {
             $sheet->getColumnDimension($columnID)->setAutoSize(true);
         }
 
@@ -427,8 +430,11 @@ class Category extends BaseController
             $sheet->setCellValue('A' . $row, $index + 1);
             $sheet->setCellValue('B' . $row, $category['categoryname']);
             $sheet->setCellValue('C' . $row, $category['description']);
-            $sheet->setCellValue('D' . $row, $category['filepath']);
-            $sheet->getStyle('A' . $row . ':D' . $row)->applyFromArray($dataStyle);
+            $sheet->setCellValue('D' . $row, $category['createdby']);
+            $sheet->setCellValue('E' . $row, $category['createddate']);
+            $sheet->setCellValue('F' . $row, $category['updatedby']);
+            $sheet->setCellValue('G' . $row, $category['updateddate']);
+            $sheet->getStyle('A' . $row . ':G' . $row)->applyFromArray($dataStyle);
             $row++;
         }
 
@@ -526,7 +532,7 @@ class Category extends BaseController
         $categories = $this->categoryModel->findAll();
 
         $pdf = new Fpdf();
-        $pdf->AddPage();
+        $pdf->AddPage('L');
         $pdf->SetFont('Arial', 'B', 12);
 
         // Set header

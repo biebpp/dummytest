@@ -16,7 +16,7 @@ class App extends BaseConfig
      *
      * E.g., http://example.com/
      */
-    public string $baseURL = 'http://192.168.1.31/dummytest/';
+    public string $baseURL = 'http://10.23.100.7/dummytest/';
 
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.

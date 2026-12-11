@@ -4,8 +4,7 @@
     <div class="card p-x shadow-sm w-100">
         <div class="card-header dflex align-center justify-between">
             <div class="dflex align-center" style="gap: 10px;">
-                <button class="btn btn-primary dflex align-center"
-                    onclick="window.location.href='<?= getURL('category/export') ?>'">
+                <button class="btn btn-primary dflex align-center" type="button" onclick="exportCategory()">
                     <i class="bx bx-export margin-r-2"></i>
                     <span class="fw-normal fs-7">Export to Excel</span>
                 </button>
@@ -28,6 +27,19 @@
         </div>
         <div class="card-body">
             <div class="table-responsive margin-t-14p">
+                <div class="form-group mb-3">
+                    <label for="filter-user">Filter by Creator</label>
+                    <div class="filter-flex">
+                        <select id="filter-user" class="form-control">
+                            <option value="">All Users</option>
+                        </select>
+
+                        <button type="button" class="btn btn-primary dflex align-center" onclick="refresh()">
+                            <span class="fw-normal fs-7">Filter</span>
+                        </button>
+                    </div>
+                </div>
+
                 <table id="table-category" class="table table-bordered table-master fs-7 w-100">
                     <thead>
                         <tr>
@@ -47,17 +59,12 @@
                 </table>
             </div>
         </div>
-
-        <div class="form-group mb-3">
-            <label for="filter-user">Filter by Creator</label>
-            <select id="filter-user" class="form-control" style="width: 250px;">
-                <option value="">All Users</option>
-            </select>
-        </div>
     </div>
 </div>
 <?= $this->include('template/v_footer') ?>
 <script>
+    let appliedCreatedBy = '';
+
     if ($.fn.DataTable.isDataTable('#table-category')) {
         $('#table-category').DataTable().destroy();
     }
@@ -66,7 +73,7 @@
         processing: true,
         serverSide: true,
         ajax: {
-            url: '<?= getURL('category/datatableByCreator') ?>',
+            url: '<?= base_url('category/datatableByCreator') ?>',
             type: 'POST',
             data: function (d) {
                 d.createdby = $('#filter-user').val();
@@ -75,7 +82,7 @@
     });
 
     $.ajax({
-        url: '<?= getURL('category/getUserOptions') ?>',
+        url: '<?= base_url('category/getUserOptions') ?>',
         type: 'POST',
         dataType: 'json',
         success: function (res) {
@@ -107,9 +114,29 @@
         }
     });
 
-    $('#filter-user').on('change', function () {
+    function refresh() {
+        appliedCreatedBy = $('#filter-user').val();
         tbl.ajax.reload();
-    });
+    }
+
+    function exportCategory() {
+        const createdby = appliedCreatedBy;
+
+        const form = $('<form>', {
+            action: '<?= base_url('category/export') ?>',
+            method: 'POST'
+        });
+
+        form.append($('<input>', {
+            type: 'hidden',
+            name: 'createdby',
+            value: appliedCreatedBy
+        }));
+
+        $('body').append(form);
+        form.submit();
+        form.remove();
+    }
 
 </script>
 </body>

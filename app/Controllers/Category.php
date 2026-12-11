@@ -379,12 +379,15 @@ class Category extends BaseController
     }
     public function export()
     {
+        $createdby = $this->request->getPost('createdby');
 
-        $categories = $this->categoryModel->findAll();
+        $categories = $this->categoryModel
+            ->datatable($createdby)
+            ->get()
+            ->getResultArray();
 
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-
 
         $headerStyle = [
             'font' => [
@@ -409,7 +412,6 @@ class Category extends BaseController
             ],
         ];
 
-
         $sheet->setCellValue('A1', 'No')
             ->setCellValue('B1', 'Category Name')
             ->setCellValue('C1', 'Description')
@@ -424,15 +426,14 @@ class Category extends BaseController
             $sheet->getColumnDimension($columnID)->setAutoSize(true);
         }
 
-
         $row = 2;
         foreach ($categories as $index => $category) {
             $sheet->setCellValue('A' . $row, $index + 1);
             $sheet->setCellValue('B' . $row, $category['categoryname']);
             $sheet->setCellValue('C' . $row, $category['description']);
-            $sheet->setCellValue('D' . $row, $category['createdby']);
+            $sheet->setCellValue('D' . $row, $category['createdby_username']);
             $sheet->setCellValue('E' . $row, $category['createddate']);
-            $sheet->setCellValue('F' . $row, $category['updatedby']);
+            $sheet->setCellValue('F' . $row, $category['updatedby_username']);
             $sheet->setCellValue('G' . $row, $category['updateddate']);
             $sheet->getStyle('A' . $row . ':G' . $row)->applyFromArray($dataStyle);
             $row++;

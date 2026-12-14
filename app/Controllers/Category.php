@@ -38,7 +38,7 @@ class Category extends BaseController
             'title' => 'Category',
             'akses' => null,
             'breadcrumb' => $this->bc,
-            'section' => 'Setting User',
+            'section' => 'Setting Category',
         ]);
     }
 
@@ -155,8 +155,8 @@ class Category extends BaseController
     public function addData()
     {
         $userId = getSession('userid');
-        $categoryname = $this->request->getPost('namakategori');
-        $description = $this->request->getPost('deskripsi');
+        $categoryname = trim($this->request->getPost('namakategori'));
+        $description = trim($this->request->getPost('deskripsi'));
         $filepath = $this->request->getFile('foto');
         $res = array();
 
@@ -169,6 +169,8 @@ class Category extends BaseController
             if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $categoryname)) {
                 throw new Exception("Nama kategori mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - ( ) & . , yang boleh digunakan.");
             }
+            if (!empty($this->categoryModel->getByName($categoryname)))
+                throw new Exception("Nama kategori sudah terdaftar!");
             if (empty($description))
                 throw new Exception("Deskripsi masih kosong!");
             if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $description)) {
@@ -241,7 +243,8 @@ class Category extends BaseController
             if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $categoryname)) {
                 throw new Exception("Nama kategori mengandung karakter yang tidak diperbolehkan! Hanya huruf, angka, spasi, dan tanda - ( ) & . , yang boleh digunakan.");
             }
-
+            if (!empty($this->categoryModel->getByName($categoryname)))
+                throw new Exception("Nama kategori sudah terdaftar!");
             if (empty($description))
                 throw new Exception("Deskripsi masih kosong!");
             if (!preg_match('/^[a-zA-Z0-9\s\-\(\)\&\.,]+$/', $description)) {

@@ -268,7 +268,7 @@ class User extends BaseController
             $row = $this->userModel->getOne($userid);
             if (empty($row))
                 throw new Exception("User tidak terdaftar!");
-            $this->userModel->destroy('id', $userid);
+            $this->userModel->destroy('userid', $userid);
             $res = [
                 'sukses' => '1',
                 'pesan' => 'Data berhasil dihapus!',

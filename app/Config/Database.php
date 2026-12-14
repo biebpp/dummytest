@@ -26,7 +26,7 @@ class Database extends Config
      */
     public array $default = [
         'DSN' => '',
-        'hostname' => 'localhost',
+        'hostname' => '10.23.100.7',
         'username' => 'clientuser1',
         'password' => 'user1',
         'database' => 'dummy_test_db',

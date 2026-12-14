@@ -35,7 +35,7 @@ class Customer extends BaseController
             'title' => 'Customer',
             'akses' => null,
             'breadcrumb' => $this->bc,
-            'section' => 'Setting User',
+            'section' => 'Setting Customer',
         ]);
     }
 

@@ -67,7 +67,7 @@ class MCategory extends Model
     public function getByName($name)
     {
         return $this->db->table('mscategory')
-            ->where('LOWER(mscategory.categoryname)', strtolower($name))
+            ->where('mscategory.categoryname', $name)
             ->get()
             ->getRowArray();
     }

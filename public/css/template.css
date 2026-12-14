@@ -10163,3 +10163,22 @@ span#title-slideUp {
 .filter-flex button {
   flex-shrink: 0;
 }
+
+.select2-container--default .select2-selection--single {
+  position: relative;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__clear {
+  position: absolute;
+  right: .5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 100%;
+  top: 0;
+}

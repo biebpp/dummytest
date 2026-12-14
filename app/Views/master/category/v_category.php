@@ -64,6 +64,8 @@
 <?= $this->include('template/v_footer') ?>
 <script>
     let appliedCreatedBy = '';
+    let isLoadingUsers = false;
+    let allowSelect2Open = false;
 
     if ($.fn.DataTable.isDataTable('#table-category')) {
         $('#table-category').DataTable().destroy();
@@ -76,43 +78,75 @@
             url: '<?= base_url('category/datatableByCreator') ?>',
             type: 'POST',
             data: function (d) {
-                d.createdby = $('#filter-user').val();
+                d.createdby = appliedCreatedBy;
             }
         }
     });
 
-    $.ajax({
-        url: '<?= base_url('category/getUserOptions') ?>',
-        type: 'POST',
-        dataType: 'json',
-        success: function (res) {
-            console.log('User options response:', res);
-
-            $('#filter-user').empty();
-            $('#filter-user').append(
-                $('<option>', {
-                    value: '',
-                    text: 'All Users'
-                })
-            );
-
-            if (res.results && res.results.length > 0) {
-                $.each(res.results, function (index, user) {
-                    $('#filter-user').append(
-                        $('<option>', {
-                            value: user.userid,
-                            text: user.username
-                        })
-                    );
-                });
-            }
-        },
-        error: function (xhr, status, error) {
-            console.log('AJAX status:', status);
-            console.log('AJAX error:', error);
-            console.log('Server response:', xhr.responseText);
-        }
+    $('#filter-user').select2({
+        placeholder: 'Select a creator',
+        allowClear: true,
+        minimumResultsForSearch: 0,
     });
+
+    $('#filter-user').on('select2:opening', function (e) {
+        if (allowSelect2Open) {
+            allowSelect2Open = false;
+            return;
+        }
+        e.preventDefault();
+        if (isLoadingUsers) return;
+        isLoadingUsers = true;
+
+        loadUserOptions().always(function () {
+            isLoadingUsers = false;
+
+            allowSelect2Open = true;
+            $('#filter-user').select2('open');
+        });
+    });
+
+    function loadUserOptions() {
+        return $.ajax({
+            url: '<?= base_url('category/getUserOptions') ?>',
+            type: 'POST',
+            dataType: 'json',
+
+            success: function (res) {
+                const select = $('#filter-user');
+                const selectedValue = select.val();
+
+                select.empty();
+
+                if (res.results && res.results.length > 0) {
+                    $.each(res.results, function (index, user) {
+                        select.append(
+                            new Option(
+                                user.username,
+                                user.userid,
+                                false,
+                                false
+                            )
+                        );
+                    });
+                }
+
+                if (select.find('option[value="' + selectedValue + '"]').length) {
+                    select.val(selectedValue);
+                } else {
+                    select.val('');
+                }
+
+                select.trigger('change.select2');
+            },
+
+            error: function (xhr, status, error) {
+                console.log('AJAX status:', status);
+                console.log('AJAX error:', error);
+                console.log('Server response:', xhr.responseText);
+            }
+        });
+    }
 
     function refresh() {
         appliedCreatedBy = $('#filter-user').val();
@@ -137,7 +171,6 @@
         form.submit();
         form.remove();
     }
-
 </script>
 </body>
 
